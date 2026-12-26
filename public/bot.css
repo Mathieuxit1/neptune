@@ -1,0 +1,22 @@
+/* Compléments aux styles d'origine */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.tabs a{padding:7px 13px;border:1px solid #d6dce3;border-radius:999px;background:#fff;font-size:13px;font-weight:800;text-decoration:none;color:#5c6a7e}
+.tabs a.on{background:var(--accent);border-color:var(--accent);color:var(--deep)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px}
+.card{display:block;min-width:0;padding:31px;margin-bottom:16px;border:1px solid #d9e0e7;border-radius:9px;background:#fff;text-decoration:none}
+.grid .card{margin:0}
+.card h2{font-size:29px}
+a.card:hover{border-color:#bd8a26}
+.stat span{color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase}
+.stat strong{display:block;font:500 34px Georgia,serif}
+.dashboard-main label{display:grid;gap:7px;margin-bottom:14px;color:#35435a;font-size:13px;font-weight:800}
+.dashboard-main label.toggle-row{display:flex}
+.dashboard-main select,.dashboard-main input:not([type=checkbox]),.dashboard-main textarea{width:100%;min-height:43px;border:1px solid #c9d1dc;border-radius:5px;padding:9px 10px;color:#203147;background:#fff;font:inherit}
+.dashboard-main textarea{min-height:110px}
+.dashboard-main button:not([class]){min-height:46px;cursor:pointer;border:0;border-radius:5px;padding:11px 17px;font-weight:800;color:var(--deep);background:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #e3e8ee;text-align:left;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:14px}.ok{color:#187143;font-weight:800}
+.preview{white-space:pre-wrap;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;color:#815400;background:#fae7b9}
+.badge.on{color:#17643e;background:#edf8f1}
+.icon{display:inline-grid;place-items:center;width:40px;height:40px;margin-right:10px;border-radius:50%;background:var(--accent);color:var(--deep);vertical-align:middle;font:800 15px Arial}

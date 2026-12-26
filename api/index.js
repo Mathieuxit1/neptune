@@ -12,50 +12,17 @@ const sign = v => crypto.createHmac('sha256', process.env.WEB_PASSWORD).update(v
 const same = (a, b) => crypto.timingSafeEqual(
   crypto.createHash('sha256').update(a).digest(), crypto.createHash('sha256').update(b).digest());
 
-const CSS = `
-*{box-sizing:border-box}
-:root{--bg:#16171d;--panel:#1f2029;--line:#2e303c;--text:#f2f3f8;--muted:#9a9db0;--accent:#5b6cff}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
-a{color:inherit;text-decoration:none}
-.layout{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px}
-aside b{display:block;padding:0 10px 18px;font-size:1.05rem;overflow-wrap:anywhere}
-nav a{display:block;padding:10px 12px;border-radius:8px;color:var(--muted);margin-bottom:2px}
-nav a:hover{background:#ffffff0a;color:var(--text)}nav a.on{background:#6366f126;color:#c7c9ff}
-main{padding:32px;max-width:960px;width:100%;margin:0 auto}
-h1{font-size:1.5rem;margin:0 0 24px}h2{font-size:1rem;margin:0 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:16px}
-.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
-.grid .card{margin:0}a.card:hover{border-color:var(--accent)}
-.stat span{color:var(--muted);font-size:.8rem}.stat strong{display:block;font-size:1.8rem}
-label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:14px}
-input,select,textarea{width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--accent)}textarea{min-height:110px}
-button{padding:10px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
-button:hover{filter:brightness(1.12)}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-th{color:var(--muted);font-size:.8rem;font-weight:500}
-.ok{background:#22c55e1f;border:1px solid #22c55e55;color:#86efac;border-radius:8px;padding:10px 14px;margin-bottom:16px}
-.muted{color:var(--muted);font-size:.85rem}
-.login{max-width:360px;margin:14vh auto;text-align:center}.login button{width:100%}
-aside{position:sticky;top:0;height:100vh;overflow-y:auto}
-.icon{width:44px;height:44px;border-radius:14px;background:var(--accent);display:inline-grid;place-items:center;font-weight:700;object-fit:cover;vertical-align:middle;margin-right:10px}
-.cat{display:block;padding:16px 12px 6px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.hero{background:linear-gradient(120deg,#5b6cff,#8b5cf6);border-radius:16px;padding:28px;margin-bottom:24px}
-.hero h2{font-size:1.4rem;margin:0}.module{transition:.2s}.module:hover{transform:translateY(-3px)}
-.module p{color:var(--muted);min-height:44px}
-.badge{display:inline-block;border-radius:99px;padding:3px 10px;font-size:.75rem;background:#f59e0b22;color:#fbbf24}
-.badge.on{background:#22c55e22;color:#4ade80}
-.preview{display:flex;gap:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:700px){aside{position:static;height:auto}.cat{display:none}.layout{display:block}aside{border:0;border-bottom:1px solid var(--line)}
-nav{display:flex;overflow-x:auto}nav a{white-space:nowrap}main{padding:18px}}`;
-
-function page(res, body) {
+const brand = () => `<a class=brand href=/><span class=brand-mark>◆</span>${esc((process.env.BOT_NAME || 'Mon Bot').toUpperCase())}</a>`;
+function page(res, body, bodyClass = '', panel = true) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Frame-Options', 'DENY');
+  const content = panel ? `<header class=dashboard-header><div class="shell navigation">${brand()}<nav><a href=/>Accueil</a><a href=/panel>Mes serveurs</a></nav></div></header>
+<main class=dashboard-main><div class=shell>${body}</div></main>` : body;
   res.end(`<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Panneau du bot</title><style>${CSS}</style>${body}`);
+<meta name=theme-color content="#07111f"><title>${esc(process.env.BOT_NAME || 'Mon Bot')}</title>
+<link rel=stylesheet href=/styles.css><link rel=stylesheet href=/panel.css><link rel=stylesheet href=/bot.css>
+<body class="${panel ? 'dashboard-body' : bodyClass}">${content}</body></html>`);
 }
 const redirect = (res, to) => { res.writeHead(303, { Location: to }); res.end(); };
 const select = (name, items, current) => `<select name=${name}><option value="">(aucun)</option>${
@@ -75,6 +42,26 @@ const icon = m => /^https:\/\/cdn\.discordapp\.com\//.test(m.icon || '')
   ? `<img class=icon src="${esc(m.icon)}" alt="">` : `<span class=icon>${esc([...m.name][0] || '?')}</span>`;
 const CATS = { '': 'Général', welcome: 'Modules', warns: 'Gestion', tools: 'Dépannage' };
 const level = xp => { let l = 0; while (xp >= 5 * l * l + 50 * l + 100) { xp -= 5 * l * l + 50 * l + 100; l++; } return l; };
+function landing(res) {
+  const bot = esc(process.env.BOT_NAME || 'Mon Bot');
+  const cards = [['👋', 'Bienvenue illustrée', 'Chaque arrivée est saluée comme il faut.', ['Carte avec avatar', 'Rôle automatique']],
+    ['🏆', 'Niveaux et rôles', 'L’activité de la communauté est récompensée.', ['XP à l’écrit et en vocal', 'Classement']],
+    ['🛒', 'Économie', 'Des pièces à gagner et à dépenser.', ['Gains quotidiens', 'Boutique de rôles']],
+    ['🛡', 'Modération et tickets', 'Le nécessaire pour ton équipe.', ['Sanctions et journaux', 'Support privé']]];
+  page(res, `<header class=site-header><div class="shell navigation">${brand()}<nav><a href=#fonctionnalites>Fonctions</a><a href=#demarrage>Démarrage</a><a href=#commandes>Commandes</a></nav><a class=nav-action href=/panel>Espace admin</a></div></header>
+<section class=hero><div class="shell hero-grid"><div><p class=eyebrow><span></span> Bot communautaire Discord</p><h1>Fais vivre ta communauté, chaque jour.</h1>
+<p class=lead>${bot} réunit accueil, niveaux, économie et modération au même endroit.</p><div class=hero-actions><a class=button-primary href=/panel>Ouvrir l’espace admin →</a><a class=button-ghost href=#fonctionnalites>Découvrir les fonctions</a></div></div>
+<div class=status-card><div class=status-topline><span class=live-dot></span> APERÇU DES MODULES</div><div class=shield-mark>◇</div><h2>${bot} s’en charge.</h2><p>Les outils essentiels d’un serveur vivant.</p>
+<div class=status-list>${['Bienvenue', 'Niveaux', 'Modération'].map(x => `<div><span class=check>✓</span><span>${x}</span><strong>INCLUS</strong></div>`).join('')}</div></div></div></section>
+<section class=trust-strip><div class="shell trust-items"><p><span>01</span> Accueil illustré</p><p><span>02</span> Niveaux et économie</p><p><span>03</span> Réglages en ligne</p></div></section>
+<section class="section shell" id=fonctionnalites><div class=section-heading><p class="eyebrow dark"><span></span> Pensé pour Discord</p><h2>Tout ce qu’il faut, réuni.</h2></div><div class=features-grid>${cards.map((c, i) =>
+  `<article class="feature-card${i ? '' : ' featured'}"><p class=card-number>0${i + 1}</p><div class=feature-icon>${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p><ul>${c[3].map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('')}</div></section>
+<section class=workflow-section id=demarrage><div class="shell workflow-grid"><div><p class=eyebrow><span></span> Mise en route</p><h2>Prêt en quelques étapes.</h2></div><ol class=steps>${[['Place le rôle du bot', 'Au-dessus des rôles qu’il doit attribuer.'], ['Ouvre l’espace admin', 'Choisis les salons et les rôles.'], ['Teste la bienvenue', 'Depuis la page Outils.']].map((x, i) =>
+  `<li><span>0${i + 1}</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join('')}</ol></div></section>
+<section class="section shell command-section" id=commandes><div class="section-heading compact"><p class="eyebrow dark"><span></span> Commandes essentielles</p><h2>Simple à utiliser.</h2></div><div class=commands>${[['/aide', 'Toutes les commandes'], ['/rang', 'Ta carte de niveau'], ['/daily', 'Ta récompense du jour'], ['/avatar', 'Voir un avatar']].map(c =>
+  `<div><code>${c[0]}</code><span>${c[1]}</span></div>`).join('')}</div></section>
+<footer><div class="shell footer-content">${brand()}<p>Bot communautaire Discord.</p><a href=/panel>Espace admin</a></div></footer>`, '', false);
+}
 const UPSERT = 'INSERT INTO settings VALUES($1,$2,$3) ON CONFLICT(guild,key) DO UPDATE SET value=excluded.value';
 
 module.exports = async (req, res) => {
@@ -82,6 +69,7 @@ module.exports = async (req, res) => {
   const path = req.url.split('?')[0];
   const form = req.body || {};
   const post = req.method === 'POST';
+  if (path === '/' && !post) return landing(res);
   if (post && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) {
     res.statusCode = 403; return res.end();
   }
@@ -95,15 +83,15 @@ module.exports = async (req, res) => {
     if (n >= 5) return page(res, 'Trop d’essais, attends 10 minutes.');
     if (!same(String(form.password || ''), process.env.WEB_PASSWORD)) {
       await q('INSERT INTO attempts(ip) VALUES($1)', [ip]);
-      return redirect(res, '/');
+      return redirect(res, '/panel');
     }
     const exp = String(Date.now() + 3600000);
     res.setHeader('Set-Cookie',
       `session=${exp}.${sign(exp)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=3600`);
-    return redirect(res, '/');
+    return redirect(res, '/panel');
   }
-  if (!logged) return page(res, '<form class="card login" method=post action=/login><h2>🔒 Connexion</h2>' +
-    '<input type=password name=password placeholder="Mot de passe" required><button>Entrer</button></form>');
+  if (!logged) return page(res, `<section class=dashboard-intro><p class=eyebrow><span></span> Espace d’administration</p><h1>Le contrôle de ton serveur, au même endroit.</h1></section>
+<form class=dashboard-login method=post action=/login><div class=login-symbol>◇</div><h2>Connexion sécurisée</h2><label>Mot de passe<input type=password name=password required></label><button>Se connecter →</button></form>`);
 
   const [, id, tab = ''] = path.match(/^\/g\/(\d+)(?:\/(\w+))?$/) || [];
   if (!id) {
@@ -113,7 +101,7 @@ module.exports = async (req, res) => {
     ).join('') || '<p class=muted>Démarre le bot pour voir tes serveurs.</p>'}</div></main>`);
   }
   const [row] = await q('SELECT data FROM meta WHERE guild=$1', [id]);
-  if (!row || !Object.prototype.hasOwnProperty.call(NAV, tab)) return redirect(res, '/');
+  if (!row || !Object.prototype.hasOwnProperty.call(NAV, tab)) return redirect(res, '/panel');
   const meta = JSON.parse(row.data);
   const has = (list, v) => Object.prototype.hasOwnProperty.call(list, v);
   const name = (list, key) => esc((list || {})[key] || key);
@@ -140,7 +128,7 @@ module.exports = async (req, res) => {
         else if (form[key] === '') await q('DELETE FROM settings WHERE guild=$1 AND key=$2', [id, key]);
       }
       for (const key of Object.keys(TOGGLES)) {
-        if (form[key] === 'off') await q(UPSERT, [id, key, '1']);
+        if (!(key in form)) await q(UPSERT, [id, key, '1']);
         else await q('DELETE FROM settings WHERE guild=$1 AND key=$2', [id, key]);
       }
     } else if (tab === 'members' && has(meta.users || {}, form.user) && /^\d{1,9}$/.test(form.value)
@@ -200,7 +188,7 @@ placeholder="🎉 Bienvenue {membre} sur {serveur} !">${esc(current.welcome_mess
     }
   } else if (tab === 'advanced') {
     html = `<form method=post><div class=grid><section class=card><h2>Modules</h2>${Object.entries(TOGGLES).map(([k, l]) =>
-      `<label>${l}<select name=${k}><option value=on>✅ Activé</option><option value=off${current[k] ? ' selected' : ''}>⛔ Désactivé</option></select></label>`).join('')}</section>
+      `<label class=toggle-row><span><strong>${l}</strong></span><input type=checkbox name=${k}${current[k] ? '' : ' checked'}><i></i></label>`).join('')}</section>
 <section class=card><h2>Valeurs</h2><p class=muted>Vide = valeur par défaut.</p>${Object.entries(NUMBERS).map(([k, [l, d]]) =>
       `<label>${l}<input type=number min=0 max=999999 name=${k} value="${esc(current[k] || '')}" placeholder=${d}></label>`).join('')}</section></div><button>Enregistrer</button></form>`;
   } else if (tab === 'members') {
@@ -227,7 +215,7 @@ placeholder="🎉 Bienvenue {membre} sur {serveur} !">${esc(current.welcome_mess
       warns.map(w => [name(meta.users, w.user), esc(w.reason), name(meta.users, w.moderator),
         `<form method=post><button name=warn value=${w.id}>Supprimer</button></form>`]))}</section>`;
   }
-  page(res, `<div class=layout><aside><b>${icon(meta)}${esc(meta.name)}</b><nav>${Object.entries(NAV).map(([k, l]) =>
-    `${CATS[k] ? `<span class=cat>${CATS[k]}</span>` : ''}<a class="${k === tab ? 'on' : ''}" href="/g/${id}${k && '/' + k}">${l}</a>`).join('')}<a href=/>↩ Serveurs</a></nav></aside>
-<main><h1>${NAV[tab].replace(/^\S+ /, '')}</h1>${req.url.endsWith('?ok') ? '<div class=ok>✓ Enregistré</div>' : ''}${html}</main></div>`);
+  page(res, `<div class=dashboard-toolbar><div><p class="eyebrow"><span></span> Serveur sélectionné</p><strong>${icon(meta)}${esc(meta.name)}</strong></div></div>
+<nav class=tabs>${Object.entries(NAV).map(([k, l]) => `<a class="${k === tab ? 'on' : ''}" href="/g/${id}${k && '/' + k}">${l}</a>`).join('')}</nav>
+${req.url.endsWith('?ok') ? '<p class=ok>✓ Enregistré</p>' : ''}${html}`);
 };
