@@ -32,6 +32,8 @@ module.exports = async (req, res) => {
     if (f.action === 'item' && name && price) {
       await q('INSERT INTO items(guild,name,price,description) VALUES($1,$2,$3,$4)',
         [guild.id, name, price, String(f.description || '').slice(0, 150)]);
+    } else if (f.action === 'giveall' && price && price <= 100000) {
+      await q('INSERT INTO actions(guild,type,content) VALUES($1,$2,$3)', [guild.id, 'giveall', String(price)]);
     } else if (f.action === 'role' && price && Object.hasOwn(guild.roles, f.role)) {
       await q('INSERT INTO shop(guild,role,price) VALUES($1,$2,$3) ON CONFLICT(guild,role) DO UPDATE SET price=excluded.price',
         [guild.id, f.role, price]);
@@ -63,7 +65,11 @@ module.exports = async (req, res) => {
 <label>Description<input name="description" maxlength="150"></label><button name="action" value="item">Ajouter</button></form>
 <form method="post" class="card">${hidden}<h2>Ajouter un rôle</h2>
 <label>Rôle<select name="role">${options}</select></label><label>Prix<input type="number" name="price" min="1" max="1000000" required></label>
-<button name="action" value="role">Ajouter</button></form></div>`;
+<button name="action" value="role">Ajouter</button></form>
+<form method="post" class="card">${hidden}<h2>🎁 Donner à tous</h2>
+<label>Pièces par membre (100 000 max)<input type="number" name="price" min="1" max="100000" required></label>
+<p class="muted">Appliqué par le bot sous 10 secondes, bots exclus. Un clic = une distribution.</p>
+<button name="action" value="giveall">Distribuer</button></form></div>`;
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
