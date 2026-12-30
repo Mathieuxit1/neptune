@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="halo"><stop offset=".62" stop-color="#4696ff" stop-opacity=".42"/><stop offset="1" stop-color="#4696ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="corps" x1=".25" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset=".42" stop-color="#3f7fe6"/><stop offset="1" stop-color="#1c2a92"/></linearGradient>
+    <radialGradient id="ombre" cx=".3" cy=".26" r=".85"><stop offset=".45" stop-color="#070d22" stop-opacity="0"/><stop offset="1" stop-color="#070d22" stop-opacity=".82"/></radialGradient>
+    <clipPath id="disque"><circle cx="400" cy="400" r="260"/></clipPath>
+    <filter id="flou" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <circle cx="400" cy="400" r="395" fill="url(#halo)"/>
+  <g clip-path="url(#disque)">
+    <circle cx="400" cy="400" r="260" fill="url(#corps)"/>
+    <g transform="rotate(-14 400 400)" filter="url(#flou)">
+      <ellipse cx="400" cy="258" rx="330" ry="17" fill="#a9e4ff" opacity=".6"/>
+      <ellipse cx="400" cy="352" rx="350" ry="26" fill="#2f63cf" opacity=".75"/>
+      <ellipse cx="400" cy="428" rx="350" ry="13" fill="#7cc4ff" opacity=".45"/>
+      <ellipse cx="400" cy="520" rx="340" ry="24" fill="#2a4fc0" opacity=".7"/>
+      <ellipse cx="300" cy="388" rx="58" ry="24" fill="#1b3a9c" opacity=".75"/>
+    </g>
+    <circle cx="400" cy="400" r="260" fill="url(#ombre)"/>
+  </g>
+</svg>

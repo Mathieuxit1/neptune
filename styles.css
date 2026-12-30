@@ -1,0 +1,137 @@
+/* ==========================================
+   BASE COMMUNE
+   Couleurs et police des cartes du bot
+========================================== */
+
+@font-face {
+  font-family: "Ubuntu Web";
+  src: url("/fonts/Ubuntu-R.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ubuntu Web";
+  src: url("/fonts/Ubuntu-B.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --night: #080e26;
+  --sky: #0e1638;
+  --panel: #131d47;
+  --panel-high: #1b2759;
+  --line: #2a3870;
+  --field: #0a1130;
+  --text: #edf2ff;
+  --muted: #aabade;
+  --cyan: #4fd8ff;
+  --gold: #ffd264;
+  --coin: #f4b942;
+  --green: #4ade80;
+  --red: #ff7385;
+  --radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  font: 400 16px/1.6 "Ubuntu Web", Ubuntu, "Segoe UI", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 700; line-height: 1.15; text-wrap: balance; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+code {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #22306b;
+  color: #d5e6ff;
+  font-family: "Cascadia Code", Consolas, Menlo, monospace;
+  font-size: .88em;
+  white-space: nowrap;
+}
+
+.shell { width: min(1180px, 100% - 48px); margin-inline: auto; }
+
+.bar { display: flex; align-items: center; gap: 28px; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- boutons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--coin);
+  color: #1c1503;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+
+.btn:hover { background: var(--gold); }
+.btn:disabled { opacity: .55; cursor: progress; }
+
+.btn.quiet { border-color: #41539a; background: rgba(19, 29, 71, .7); color: var(--text); }
+.btn.quiet:hover { border-color: var(--cyan); background: var(--panel-high); }
+
+.btn.danger { border-color: #7c3550; background: transparent; color: var(--red); }
+.btn.danger:hover { background: #3a1a34; }
+
+.btn.small { min-height: 38px; padding: 6px 13px; font-size: 14px; }
+
+/* ---------- champs ---------- */
+
+input:not([type="checkbox"]), select, textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid #3a4a8a;
+  border-radius: 10px;
+  background: var(--field);
+}
+
+input::placeholder, textarea::placeholder { color: #8495c4; opacity: 1; }
+input:not([type="checkbox"]):hover, select:hover, textarea:hover { border-color: #5468b5; }
+textarea { min-height: 130px; resize: vertical; }
+input[type="checkbox"] { flex: none; width: 19px; height: 19px; margin: 0; accent-color: var(--coin); }
+
+@media (max-width: 620px) {
+  .shell { width: calc(100% - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
